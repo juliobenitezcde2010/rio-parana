@@ -387,5 +387,6 @@ function pintar(D){
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(pintar).catch(e=>{$('h1').textContent='No se pudieron cargar los datos';$('hp').textContent='Probá de nuevo en unos minutos.';console.error(e)});
 }
 </script>
+<script data-goatcounter="https://rio-parana.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
