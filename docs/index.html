@@ -46,7 +46,7 @@ nav a{color:#d7ecf7;text-decoration:none;flex:none;font-size:15px}nav a:hover{co
 .cau{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
 .cau b{font-size:19px}.cau small{display:block;color:var(--soft);font-size:14px}
 .flow{height:30px;border-radius:0 4px 4px 0;background:repeating-linear-gradient(90deg,var(--water) 0 18px,light-dark(#5fa6cb,#3a8cb8) 18px 22px)}
-.cau .v{display:block;margin-top:6px}
+.cau .v{display:block;margin-top:14px}.trk{position:relative;height:30px}.trk .flow{position:relative;z-index:1;opacity:.9}.trk .nb{position:absolute;top:-5px;bottom:-5px;background:var(--band);border:2px solid var(--ok);border-radius:4px}.trk .mk{position:absolute;z-index:2;top:-8px;bottom:-8px;border-left:3px dashed var(--ink)}.cau small.cn{display:flex;align-items:center;gap:8px;margin-top:3px}.sw{display:inline-block;width:18px;height:12px;flex:none}.nbs{background:var(--band);border:2px solid var(--ok)}.mks{width:0;height:16px;border-left:3px dashed var(--ink);margin:0 7px}
 .mini{width:96px;height:48px;display:block}
 #perfil{display:block;width:100%;min-width:640px;height:380px;margin:8px 0 18px}
 .reach{margin:22px 0 6px;font:500 14px/1 Archivo,sans-serif;color:var(--soft)}
@@ -130,7 +130,7 @@ footer a{color:inherit}.aviso{max-width:none;margin:0 0 12px;padding:12px 14px;b
  <h2>Caudal: cuánta agua llega desde aguas arriba de Ciudad del Este</h2>
  <p>El caudal es el volumen de agua que pasa por segundo. Es lo primero que cambia: cuando Itaipú y las represas de arriba sueltan más agua, el nivel en Ciudad del Este sube en horas.</p>
  <div id="cau"></div>
- <p class="note">Fuente: ONS, el operador del sistema eléctrico de Brasil, que publica los datos por hora de Itaipú y de las represas aguas arriba (hora de Paraguay).</p>
+ <p class="note">Fuente: ONS, el operador del sistema eléctrico de Brasil, que publica los datos por hora de Itaipú y de las represas aguas arriba (hora de Paraguay). El rango normal deja afuera el 10 % de los días con menos caudal y el 10 % con más de cada fecha, entre 2000 y 2025; el promedio anual es el de todos los días de ese período. La represa de Acaray (ANDE, Paraguay) no publica datos abiertos de caudal; su río desemboca en el Paraná en Presidente Franco, al sur de Ciudad del Este.</p>
 </div></section>
 
 <section class="band tab sec6" data-t="cuenca"><div class="in">
@@ -293,7 +293,9 @@ function pintar(D){
   yr.innerHTML=s});
 
  /* Caudal */
- $('cau').innerHTML=D.caudales.map(c=>`<div class="cau"><div><b>${esc(c.nombre)}</b><small>Caudal que ${c.tipo=='defluente'?'sale de':'entra a'} la represa</small><small>${esc(c.desc)} · ${dm(c.hora)} ${c.hora.slice(11,13)} h</small></div><div><div class="flow" style="width:${Math.min(c.caudal/35000,1)*100}%"></div><span class="v">${c.caudal.toLocaleString('es-PY')} m³/s</span> <span class="d">${c.cambio==null?'':(c.cambio>0?'+':'')+c.cambio.toLocaleString('es-PY')+' en 24 h'}</span></div></div>`).join('')||'<p>Sin datos del ONS en esta actualización.</p>';
+ const fmq=v=>Math.round(v/10)*10,nq=v=>fmq(v).toLocaleString('es-PY');
+ $('cau').innerHTML=D.caudales.map(c=>{const M=Math.max(35000,c.caudal,c.maximo?c.maximo[0]:0)*1.02,pc=v=>(Math.min(v/M,1)*100).toFixed(1)+'%',e=c.estado?EST[c.estado]:null,mes=MES[+c.hora.slice(5,7)-1];
+  return `<div class="cau"><div><b>${esc(c.nombre)}</b>${e?` <span class="chip ${e[1]}">${e[0]}</span>`:''}<small>Caudal que ${c.tipo=='defluente'?'sale de':'entra a'} la represa</small><small>${esc(c.desc)} · ${dm(c.hora)} ${c.hora.slice(11,13)} h</small></div><div><div class="trk">${c.normal?`<div class="nb" style="left:${pc(c.normal[0])};width:calc(${pc(c.normal[2])} - ${pc(c.normal[0])})"></div>`:''}<div class="flow" style="width:${pc(c.caudal)}"></div>${c.media?`<div class="mk" style="left:${pc(c.media)}"></div>`:''}</div><span class="v">${c.caudal.toLocaleString('es-PY')} m³/s</span> <span class="d">${c.cambio==null?'':(c.cambio>0?'+':'')+c.cambio.toLocaleString('es-PY')+' en 24 h'}</span>${c.normal?`<small class="cn"><span class="sw nbs"></span>Normal para ${mes}: ${nq(c.normal[0])} a ${nq(c.normal[2])} m³/s</small><small class="cn"><span class="sw mks"></span>Promedio anual: ${nq(c.media)} m³/s</small><small class="cn">Máximo ${c.periodo.replace('-','–')}: ${nq(c.maximo[0])} m³/s, el ${dmy(c.maximo[1])}</small>${c.caudal>c.maximo[0]?`<small class="cn"><b class="up" style="font-size:14px">Hoy supera ese máximo.</b></small>`:''}`:''}</div></div>`}).join('')||'<p>Sin datos del ONS en esta actualización.</p>';
 
  /* Nivel */
  const arriba=N.filter(n=>['alto','muyalto'].includes(n.estado)).length;

@@ -235,6 +235,11 @@ def main():
                 niveles.append(ficha(n2, d2, t2, 'DMH', s2, desde_normal=max(NORMAL_DESDE, min(s2).year + 1)))
 
     # Caudales ONS (archivo horario del mes)
+    # Normales diarias 2000-2025 (ONS dados_hidrologicos_di), precalculadas
+    try:
+        NORM_ONS = json.load(open(os.path.join(RAIZ, 'data', 'ons_normales.json')))
+    except Exception:
+        NORM_ONS = {}
     caudales = []
     try:
         url = (f'https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/dados_hidrologicos_ho/'
@@ -249,8 +254,15 @@ def main():
             t = dt.datetime.fromisoformat(a['din_instante'])
             prev = [r for r in fs if r['din_instante'] <= (t - dt.timedelta(hours=24)).isoformat(sep=' ')]
             v = float(a[f'val_vazao{tipo}'])
-            caudales.append(dict(nombre=nombre, tipo=tipo, desc=desc, hora=a['din_instante'][:16],
-                                 caudal=round(v), cambio=round(v - float(prev[-1][f'val_vazao{tipo}'])) if prev else None))
+            c = dict(nombre=nombre, tipo=tipo, desc=desc, hora=a['din_instante'][:16],
+                     caudal=round(v), cambio=round(v - float(prev[-1][f'val_vazao{tipo}'])) if prev else None)
+            nq = NORM_ONS.get(oid)
+            if nq:
+                lo_, md_, hi_ = nq['normal'][t.timetuple().tm_yday - 1]
+                c.update(normal=[lo_, md_, hi_], media=nq['media'], maximo=nq['maximo'],
+                         periodo=f"{nq['desde']}-{nq['hasta']}",
+                         estado='muyalto' if v > hi_ + (hi_ - md_) else 'alto' if v > hi_ else 'bajo' if v < lo_ else 'normal')
+            caudales.append(c)
     except Exception as e:
         errores.append(f'ONS: {e}')
 
