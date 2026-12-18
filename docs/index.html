@@ -82,6 +82,8 @@ nav a{color:#d7ecf7;text-decoration:none;flex:none;font-size:15px}nav a:hover{co
 #cf input:focus,#cf textarea:focus,#cf button:focus{outline:3px solid var(--water);outline-offset:1px}
 #cf button{margin-top:12px;min-height:48px;padding:0 24px;border:0;border-radius:6px;background:var(--river);color:#fff;font:600 17px/1 inherit;font-family:inherit;cursor:pointer;justify-self:start}
 #cf button:disabled{opacity:.6}#cr{min-height:1.5em;font-weight:600}
+nav a.tav{background:#f2c230;color:#1a1300;border-radius:6px;padding:8px 12px;margin-block:4px;border-bottom:0}nav a.tav.on{outline:3px solid #fff;outline-offset:-3px}
+.sec10{background:#f2c230;color:#1a1300}.sec10 a{color:#1a1300;font-weight:600}.sec10 li{margin:8px 0;max-width:70ch}.sec10 h3{font-size:22px;margin-top:28px}
 .sec5{background:var(--river);color:#e3f0f7}
 .sec5 .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 @media(max-width:600px){.cau{grid-template-columns:minmax(0,1fr)}}
@@ -97,7 +99,7 @@ footer a{color:inherit}.aviso{max-width:none;margin:0 0 12px;padding:12px 14px;b
 </head>
 <body>
 <header class="top"><b>Monitoreo nivel del Río Paraná</b><span>Nivel y caudal desde Brasil hasta Corrientes, con foco en Ciudad del Este</span></header>
-<nav class="scroll" id="tabs"><a href="#hoy">Hoy</a><a href="#anio">Último año</a><a href="#caudal">Caudal</a><a href="#cuenca">Nivel en la cuenca</a><a href="#lluvia">Pronóstico y lluvia</a><a href="#crecidas">Histórico</a><a href="#fuentes">Cómo se arma</a><a href="#contacto">Contacto</a></nav>
+<nav class="scroll" id="tabs"><a href="#hoy">Hoy</a><a href="#anio">Último año</a><a href="#caudal">Caudal</a><a href="#cuenca">Nivel en la cuenca</a><a href="#lluvia">Pronóstico y lluvia</a><a href="#crecidas">Histórico</a><a href="#fuentes">Cómo se arma</a><a href="#contacto">Contacto</a><a href="#aviso-importante" class="tav">Aviso importante</a></nav>
 <div class="demo" id="aviso" hidden></div>
 
 <section class="band tab hero" data-t="hoy"><div class="in">
@@ -201,6 +203,25 @@ footer a{color:inherit}.aviso{max-width:none;margin:0 0 12px;padding:12px 14px;b
   <button id="cb" type="submit">Enviar mensaje</button>
   <p id="cr" role="status"></p>
  </form>
+</div></section>
+
+<section class="band tab sec10" data-t="aviso-importante"><div class="in">
+ <h2>Esta página no es un sistema de alerta temprana</h2>
+ <p>Es una página informativa, hecha para seguir cómo está el río Paraná y compararlo con su historia. No reemplaza a los organismos oficiales ni sus avisos.</p>
+ <ul>
+  <li><b>Los datos pueden llegar con atraso.</b> Se consultan cada 2 horas, de 6 a 22, y cada fuente publica a su ritmo. Ciudad del Este, por ejemplo, a veces aparece con un día de atraso.</li>
+  <li><b>Los datos pueden tener errores.</b> Vienen tal cual los publican la DMH, el INA y el ONS. La página descarta lecturas sueltas que son claramente errores de carga, pero puede pasar alguna.</li>
+  <li><b>Los pronósticos son estimaciones.</b> El pronóstico de caudal (GloFAS) y el de lluvia salen de modelos y pueden fallar. GloFAS no tiene en cuenta cómo opera Itaipú.</li>
+  <li><b>Si una fuente no responde,</b> se muestra su último dato con su fecha.</li>
+ </ul>
+ <h3>Ante una crecida, seguí a los organismos oficiales</h3>
+ <ul>
+  <li><a href="https://www.sen.gov.py/">Secretaría de Emergencia Nacional (SEN)</a></li>
+  <li><a href="https://www.meteorologia.gov.py/">Dirección de Meteorología e Hidrología (DMH)</a></li>
+  <li><a href="https://www.itaipu.gov.py/">Itaipú Binacional</a></li>
+  <li>Las autoridades de tu municipio</li>
+ </ul>
+ <p><b>En una emergencia, llamá al 911.</b></p>
 </div></section>
 
 <footer class="band" style="padding-block:24px"><div class="in"><p class="aviso"><b>Aviso:</b> esta página es informativa y no es un sistema de alerta temprana. Los datos vienen de fuentes oficiales, pueden llegar con atraso o tener errores, y los pronósticos son estimaciones de modelos. Ante una crecida, seguí las indicaciones de la Secretaría de Emergencia Nacional (SEN), la Dirección de Meteorología e Hidrología (DMH), Itaipú y las autoridades locales.</p>Fuentes: <a href="https://www.meteorologia.gov.py/nivel-rio/">DMH Paraguay</a>, <a href="https://alerta.ina.gob.ar/">INA Argentina</a>, <a href="https://dados.ons.org.br/">ONS Brasil</a> y <a href="https://open-meteo.com/">Open-Meteo</a>. Idea tomada de <a href="https://alanhlopez.github.io/crecidas-rio-paraguay/">Crecidas del río Paraguay</a>.</div></footer>
