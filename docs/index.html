@@ -12,7 +12,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c1a22);--ink:light-dark(#10201f,#e8eef0);--soft:light-dark(#55656a,#9fb2b8);
 --river:#0d4a6b;--water:light-dark(#2f86b3,#4aa6d6);--sand:light-dark(#efe5d2,#1b2b33);
---alert:#e8452c;--cde:light-dark(#d9480f,#ffa94d);--band:light-dark(#cde9d8,#24533c);--warn:#e0a21b;--ok:#3f9a6e;--line:light-dark(#d9dee0,#24363f)}
+--alert:#e8452c;--cde:light-dark(#d9480f,#ffa94d);--band:light-dark(#cde9d8,#24533c);--fband:light-dark(#a9d3ea,#2f6f95);--warn:#e0a21b;--ok:#3f9a6e;--line:light-dark(#d9dee0,#24363f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -145,7 +145,7 @@ footer a{color:inherit}
 <section class="band tab sec8" data-t="lluvia"><div class="in">
  <h2 id="gh">Pronóstico de caudal</h2>
  <p>GloFAS, el sistema europeo de pronóstico de crecidas, calcula el caudal del río Paraná frente a Ciudad del Este para los próximos 15 días. Sirve para ver la tendencia, no el valor: no tiene en cuenta cómo opera Itaipú y suele calcular menos de lo que la represa suelta.</p>
- <div class="legend"><span><i style="background:var(--water)"></i>Caudal calculado</span><span><i style="background:var(--line)"></i>Rango del pronóstico</span></div>
+ <div class="legend"><span><i style="background:var(--water)"></i>Caudal calculado</span><span><i style="background:var(--fband)"></i>Rango del pronóstico (desde hoy)</span></div>
  <svg class="chart" id="glo" style="height:260px" aria-label="Pronóstico de caudal GloFAS frente a Ciudad del Este"></svg>
  <p class="note">Fuente: GloFAS vía Open-Meteo.</p>
  <h2 id="lh" style="margin-top:48px">Lluvia en la cuenca</h2>
@@ -306,7 +306,7 @@ function pintar(D){
   const top=Math.ceil(Math.max(...G.river_discharge_max.filter(v=>v!=null))/5000)*5000;
   draw(gl,()=>{const W=gl.clientWidth,H=gl.clientHeight,L=56,R=12,T=12,B=28,n=G.time.length,x=i=>L+(W-L-R)*i/(n-1),y=v=>T+(H-T-B)*(1-v/top);
    let s='';for(let v=0;v<=top;v+=5000)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="var(--soft)">${v.toLocaleString('es-PY')}</text>`;
-   s+=`<polygon points="${G.time.map((t,i)=>`${x(i)},${y(G.river_discharge_max[i])}`).join(' ')} ${G.time.map((t,i)=>`${x(i)},${y(G.river_discharge_min[i])}`).reverse().join(' ')}" fill="var(--line)"/>`;
+   s+=`<polygon points="${G.time.map((t,i)=>`${x(i)},${y(G.river_discharge_max[i])}`).join(' ')} ${G.time.map((t,i)=>`${x(i)},${y(G.river_discharge_min[i])}`).reverse().join(' ')}" fill="var(--fband)" opacity=".85"/>`;
    s+=`<polyline points="${G.time.map((t,i)=>`${x(i)},${y(G.river_discharge[i])}`).join(' ')}" fill="none" stroke="var(--water)" stroke-width="2.5"/><line x1="${x(ti)}" x2="${x(ti)}" y1="${T}" y2="${H-B}" stroke="var(--alert)" stroke-dasharray="4 4"/><text x="${x(ti)+6}" y="${T+14}" font-size="13" fill="var(--alert)">hoy</text>`;
    G.time.forEach((t,i)=>{if(i%(W>520?3:6)==0)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--soft)">${dm(t)}</text>`});
    gl.innerHTML=s})}
