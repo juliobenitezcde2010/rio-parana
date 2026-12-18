@@ -28,7 +28,7 @@ DMH = [  # (código DMH, nombre, descripción, tramo, posición: después de est
     ('2000086261', 'Ayolas', 'Río Paraná, Paraguay, bajo Yacyretá', 'abajo', 'Ituzaingó'),
 ]
 ONS = [  # (id ONS, nombre, qué caudal, descripción)
-    ('PNITAI', 'Itaipú', 'defluente', 'Río Paraná, frente a Ciudad del Este'),
+    ('PNITAI', 'Itaipú', 'defluente', 'Represa binacional Paraguay-Brasil, río Paraná'),
     ('PNPPRI', 'Porto Primavera', 'defluente', 'Río Paraná, Brasil, unos 400 km aguas arriba'),
     ('IGSCAX', 'Salto Caxias', 'afluente', 'Río Iguazú, Brasil'),
 ]

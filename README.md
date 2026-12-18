@@ -17,7 +17,7 @@ Página que muestra el nivel y el caudal del río Paraná desde Brasil hasta Cor
 |---|---|
 | [DMH Paraguay](https://www.meteorologia.gov.py/nivel-rio/) | Nivel diario de Ciudad del Este, Encarnación y Ayolas |
 | [INA Argentina](https://alerta.ina.gob.ar/) | Nivel diario de 10 estaciones del Paraná y el Iguazú |
-| [ONS Brasil](https://dados.ons.org.br/) | Caudal por hora de las represas |
+| [ONS Brasil](https://dados.ons.org.br/) | Caudal por hora de Itaipú y de las represas aguas arriba |
 | [Open-Meteo](https://open-meteo.com/) | Lluvia y pronóstico de caudal GloFAS |
 
 Lo normal es el rango de la misma época (±7 días) dejando afuera el 10 % de los días más bajos y el 10 % más altos: desde 1996 para el INA y desde que empieza cada serie para la DMH.
