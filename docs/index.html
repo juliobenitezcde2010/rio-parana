@@ -88,7 +88,7 @@ nav a{color:#d7ecf7;text-decoration:none;flex:none;font-size:15px}nav a:hover{co
 .sec5 h3{font-size:20px;color:#fff}.sec5 p{font-size:16px}
 .sec5 a{color:#fff}
 footer{font-size:14px;color:var(--soft)}
-footer a{color:inherit}
+footer a{color:inherit}.aviso{max-width:none;margin:0 0 12px;padding:12px 14px;border-left:4px solid var(--warn);background:light-dark(#fff6e0,#2a2414);color:var(--ink);font-size:15px}
 @media(max-width:820px){.hero .in,.sec4 .in,.sec5 .in{grid-template-columns:minmax(0,1fr)}
 .st{grid-template-columns:96px minmax(0,1fr) auto;row-gap:4px}.st .c3{grid-column:2}.st .c4{grid-column:3;grid-row:1}.st .c5{grid-column:3}}
 @media(prefers-reduced-motion:no-preference){.wv{animation:w 6s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(-30px)}}}
@@ -203,7 +203,7 @@ footer a{color:inherit}
  </form>
 </div></section>
 
-<footer class="band" style="padding-block:24px"><div class="in">Fuentes: <a href="https://www.meteorologia.gov.py/nivel-rio/">DMH Paraguay</a>, <a href="https://alerta.ina.gob.ar/">INA Argentina</a>, <a href="https://dados.ons.org.br/">ONS Brasil</a> y <a href="https://open-meteo.com/">Open-Meteo</a>. Idea tomada de <a href="https://alanhlopez.github.io/crecidas-rio-paraguay/">Crecidas del río Paraguay</a>.</div></footer>
+<footer class="band" style="padding-block:24px"><div class="in"><p class="aviso"><b>Aviso:</b> esta página es informativa y no es un sistema de alerta temprana. Los datos vienen de fuentes oficiales, pueden llegar con atraso o tener errores, y los pronósticos son estimaciones de modelos. Ante una crecida, seguí las indicaciones de la Secretaría de Emergencia Nacional (SEN), la Dirección de Meteorología e Hidrología (DMH), Itaipú y las autoridades locales.</p>Fuentes: <a href="https://www.meteorologia.gov.py/nivel-rio/">DMH Paraguay</a>, <a href="https://alerta.ina.gob.ar/">INA Argentina</a>, <a href="https://dados.ons.org.br/">ONS Brasil</a> y <a href="https://open-meteo.com/">Open-Meteo</a>. Idea tomada de <a href="https://alanhlopez.github.io/crecidas-rio-paraguay/">Crecidas del río Paraguay</a>.</div></footer>
 <script>
 {
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
