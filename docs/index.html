@@ -96,7 +96,7 @@ footer a{color:inherit}
 </head>
 <body>
 <header class="top"><b>Monitoreo nivel del Río Paraná</b><span>Nivel y caudal desde Brasil hasta Corrientes, con foco en Ciudad del Este</span></header>
-<nav class="scroll" id="tabs"><a href="#hoy">Hoy</a><a href="#anio">Último año</a><a href="#caudal">Caudal</a><a href="#cuenca">Nivel en la cuenca</a><a href="#lluvia">Lluvia y pronóstico</a><a href="#crecidas">Histórico</a><a href="#fuentes">Cómo se arma</a><a href="#contacto">Contacto</a></nav>
+<nav class="scroll" id="tabs"><a href="#hoy">Hoy</a><a href="#anio">Último año</a><a href="#caudal">Caudal</a><a href="#cuenca">Nivel en la cuenca</a><a href="#lluvia">Pronóstico y lluvia</a><a href="#crecidas">Histórico</a><a href="#fuentes">Cómo se arma</a><a href="#contacto">Contacto</a></nav>
 <div class="demo" id="aviso" hidden></div>
 
 <section class="band tab hero" data-t="hoy"><div class="in">
@@ -142,16 +142,17 @@ footer a{color:inherit}
 </div></section>
 
 <section class="band tab sec8" data-t="lluvia"><div class="in">
- <h2 id="lh">Lluvia en la cuenca</h2>
- <p>Lo que llueve en la cuenca llega al río en días o semanas. Lo que cae entre Guaíra, Itaipú y el río Iguazú es lo que más rápido llega a Ciudad del Este.</p>
- <div class="rn rh"><span>Zona de la cuenca, de arriba a abajo</span><div>Llovió los últimos 7 días</div><div>Pronóstico, próximos 7 días</div></div>
- <div id="rain"></div>
- <p class="note">Fuente: Open-Meteo, lluvia acumulada en un punto representativo de cada zona (modelos meteorológicos).</p>
- <h2 id="gh" style="margin-top:48px">Pronóstico de caudal</h2>
+ <h2 id="gh">Pronóstico de caudal</h2>
  <p>GloFAS, el sistema europeo de pronóstico de crecidas, calcula el caudal del río Paraná frente a Ciudad del Este para los próximos 15 días. Sirve para ver la tendencia, no el valor: no tiene en cuenta cómo opera Itaipú y suele calcular menos de lo que la represa suelta.</p>
  <div class="legend"><span><i style="background:var(--water)"></i>Caudal calculado</span><span><i style="background:var(--line)"></i>Rango del pronóstico</span></div>
  <svg class="chart" id="glo" style="height:260px" aria-label="Pronóstico de caudal GloFAS frente a Ciudad del Este"></svg>
  <p class="note">Fuente: GloFAS vía Open-Meteo.</p>
+ <h2 id="lh" style="margin-top:48px">Lluvia en la cuenca</h2>
+ <p>Lo que llueve en la cuenca llega al río en días o semanas. Lo que cae entre Guaíra, Itaipú y el río Iguazú es lo que más rápido llega a Ciudad del Este.</p>
+ <div class="rn rh"><span>Zona de la cuenca, de arriba a abajo</span><div>Llovió los últimos 7 días</div><div>Pronóstico, próximos 7 días</div></div>
+ <div id="rain"></div>
+ <p class="note">Fuente: Open-Meteo, lluvia acumulada en un punto representativo de cada zona (modelos meteorológicos).</p>
+
 </div></section>
 
 <section class="band tab sec4" data-t="crecidas"><div class="in">
@@ -249,11 +250,13 @@ function pintar(D){
   s.push(`<rect x="0" y="${y(lv)}" width="600" height="440" fill="url(#wt)" clip-path="url(#cc)"/>`);
   s.push(`<path class="wv" d="M100 ${y(lv)} q25 -6 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 v6 h-400z" fill="#8fd0f0" opacity=".55" clip-path="url(#cc)"/>`);
   s.push(`<path d="M0 70 L60 70 C150 80 170 330 230 380 L370 380 C430 330 450 80 540 70 L600 70 L600 440 L0 440Z" fill="#7a5a3a"/><path d="M60 70 C150 80 170 330 230 380 L240 380 C180 330 160 90 70 74Z" fill="#9b7752"/>`);
-  if(cde.normal)s.push(`<rect x="0" y="${y(cde.normal[2])}" width="600" height="${y(cde.normal[0])-y(cde.normal[2])}" fill="#3f9a6e" opacity=".35" clip-path="url(#cc)"/><text x="300" y="${y((cde.normal[0]+cde.normal[2])/2)+6}" text-anchor="middle" font-size="16" font-weight="600" fill="#d9f2e4">Normal para la época: ${fmt(cde.normal[0],1)} a ${fmt(cde.normal[2],1)} m</text>`);
-  const ln=(v,t,c,d)=>`<line x1="${v>35?95:130}" x2="${v>35?505:470}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="2" ${d?'stroke-dasharray="6 5"':''}/><text x="300" y="${y(v)-8}" text-anchor="middle" font-size="16" font-weight="600" fill="${c}">${t}</text>`;
-  if(Math.abs(cde.maximo[0]-lv)>2.5)s.push(ln(cde.maximo[0],`Récord ${cde.maximo[1].slice(0,4)}: ${fmt(cde.maximo[0])} m`,'#ffb3a5',1));
-  s.push(ln(lv,`Hoy: ${fmt(lv)} m`,'#ffffff',0));
-  s.push(`<text x="20" y="200" font-size="15" font-weight="600" fill="#e3f0f7">Ciudad del Este</text><text x="20" y="218" font-size="14" fill="#9cc0d4">Paraguay</text><text x="580" y="200" text-anchor="end" font-size="15" font-weight="600" fill="#e3f0f7">Foz do Iguaçu</text><text x="580" y="218" text-anchor="end" font-size="14" fill="#9cc0d4">Brasil</text><text x="300" y="${y(0)+24}" text-anchor="middle" font-size="14" fill="#e3f0f7">0 de la regla</text>`);
+  const pill=(x,yy,t,bg,fg,fs=22)=>{const w=t.length*fs*.56+20;return `<rect x="${x-w/2}" y="${yy-fs-4}" width="${w}" height="${fs+14}" rx="${(fs+14)/2}" fill="${bg}"/><text x="${x}" y="${yy+1}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${fg}">${t}</text>`};
+  if(cde.normal){s.push(`<rect x="0" y="${y(cde.normal[2])}" width="600" height="${y(cde.normal[0])-y(cde.normal[2])}" fill="#3f9a6e" opacity=".45" clip-path="url(#cc)"/>`);s.push(pill(300,y((cde.normal[0]+cde.normal[2])/2)+8,`Normal: ${fmt(cde.normal[0],1)} a ${fmt(cde.normal[2],1)} m`,'#1f5e43','#ffffff',21))}
+  const line=(v,c,d)=>`<line x1="${v>35?95:120}" x2="${v>35?505:480}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="3" ${d?'stroke-dasharray="8 6"':''}/>`;
+  const rec=cde.maximo[0],showRec=Math.abs(rec-lv)>0.3;
+  if(showRec)s.push(line(rec,'#ffb3a5',1)+pill(300,Math.min(y(rec),y(lv))-12,`Récord ${cde.maximo[1].slice(0,4)}: ${fmt(rec)} m`,'#7a1f2b','#ffffff',21));
+  s.push(line(lv,'#ffffff',0)+pill(300,Math.max(y(lv),showRec?y(rec):0)+38,`Hoy: ${fmt(lv)} m`,'#ffffff','#0d4a6b',26));
+  s.push(`<text x="16" y="408" font-size="22" font-weight="700" fill="#ffffff">Ciudad del Este</text><text x="16" y="432" font-size="20" font-weight="600" fill="#e8f3f8">Paraguay</text><text x="584" y="408" text-anchor="end" font-size="22" font-weight="700" fill="#ffffff">Foz do Iguaçu</text><text x="584" y="432" text-anchor="end" font-size="20" font-weight="600" fill="#e8f3f8">Brasil</text><text x="300" y="${y(0)+40}" text-anchor="middle" font-size="19" font-weight="600" fill="#ffffff">0 de la regla</text>`);
   $('gg').innerHTML=s.join('');
  }
 
