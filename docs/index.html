@@ -12,7 +12,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c1a22);--ink:light-dark(#10201f,#e8eef0);--soft:light-dark(#55656a,#9fb2b8);
 --river:#0d4a6b;--water:light-dark(#2f86b3,#4aa6d6);--sand:light-dark(#efe5d2,#1b2b33);
---alert:#e8452c;--warn:#e0a21b;--ok:#3f9a6e;--line:light-dark(#d9dee0,#24363f)}
+--alert:#e8452c;--cde:light-dark(#d9480f,#ffa94d);--band:light-dark(#cde9d8,#24533c);--warn:#e0a21b;--ok:#3f9a6e;--line:light-dark(#d9dee0,#24363f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -120,7 +120,7 @@ footer a{color:inherit}
 
 <section class="band tab sec2" data-t="anio"><div class="in">
  <h2>El último año en Ciudad del Este y Puerto Iguazú</h2>
- <div class="legend"><span><i style="background:var(--water)"></i>Puerto Iguazú</span><span><i style="background:var(--ink);opacity:.75"></i>Ciudad del Este</span><span><i style="background:var(--line)"></i>Rango normal en Puerto Iguazú</span></div>
+ <div class="legend"><span><i style="background:var(--water)"></i>Puerto Iguazú</span><span><i style="background:var(--cde)"></i>Ciudad del Este</span><span><i style="background:var(--band)"></i>Rango normal en Puerto Iguazú</span></div>
  <svg class="chart" id="yr" aria-label="Nivel del último año contra lo normal"></svg>
  <p class="note">El rango normal deja afuera el 10 % de los días más bajos y el 10 % más altos de cada fecha, desde 1996. Los cortes en Ciudad del Este son días que la DMH no publicó.</p>
 </div></section>
@@ -264,11 +264,11 @@ function pintar(D){
  const A=D.anio,yr=$('yr');
  draw(yr,()=>{const W=yr.clientWidth,H=yr.clientHeight,L=40,R=12,T=12,B=28,x=i=>L+(W-L-R)*i/(A.length-1),y=v=>T+(H-T-B)*(1-v/40);
   const ok=A.map((r,i)=>[r,i]).filter(([r])=>r[3]!=null);
-  let s=`<polygon points="${ok.map(([r,i])=>`${x(i)},${y(r[4])}`).join(' ')} ${ok.reverse().map(([r,i])=>`${x(i)},${y(r[3])}`).join(' ')}" fill="var(--line)"/>`;
+  let s=`<polygon points="${ok.map(([r,i])=>`${x(i)},${y(r[4])}`).join(' ')} ${ok.reverse().map(([r,i])=>`${x(i)},${y(r[3])}`).join(' ')}" fill="var(--band)"/>`;
   for(let v=0;v<=40;v+=10)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="var(--soft)">${v}</text>`;
   A.forEach((r,i)=>{if(r[0].slice(8)=='01'&&(W>520||+r[0].slice(5,7)%2))s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--soft)">${mes3[+r[0].slice(5,7)-1]}</text>`});
   const line=(c,st,w,op)=>{let seg=[],o='';A.forEach((r,i)=>{if(r[c]==null){if(seg.length>1)o+=`<polyline points="${seg.join(' ')}"/>`;seg=[]}else seg.push(`${x(i)},${y(r[c])}`)});if(seg.length>1)o+=`<polyline points="${seg.join(' ')}"/>`;return `<g fill="none" stroke="${st}" stroke-width="${w}" opacity="${op}">${o}</g>`};
-  s+=line(2,'var(--water)',2.5,1)+line(1,'var(--ink)',1.5,.75);
+  s+=line(2,'var(--water)',2.5,1)+line(1,'var(--cde)',2,1);
   yr.innerHTML=s});
 
  /* Caudal */
