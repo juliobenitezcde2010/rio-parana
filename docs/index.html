@@ -116,7 +116,7 @@ footer a{color:inherit}.aviso{max-width:none;margin:0 0 12px;padding:12px 14px;b
  </svg>
  <div class="kpis" id="kpis"></div>
 </div>
-<div class="in"><p class="note" style="margin-top:18px">Corte esquemático del río Paraná frente a Ciudad del Este: la forma del cauce es ilustrativa, las alturas son las de la regla de la DMH. Para decidir algo, seguí los avisos de Itaipú, la DMH y la SEN.</p></div>
+<div class="in"><p class="note" style="margin-top:18px">Corte esquemático del río Paraná frente a Ciudad del Este: la forma del cauce es ilustrativa, las alturas son las de la regla de la DMH. La regla de Ciudad del Este tiene datos desde 2015; el récord histórico es el de Puerto Iguazú (desde 1966), cuya regla en crecidas marca casi lo mismo que la de Ciudad del Este (menos de 30 cm de diferencia). Para decidir algo, seguí los avisos de Itaipú, la DMH y la SEN.</p></div>
 </section>
 
 <section class="band tab sec2" data-t="anio"><div class="in">
@@ -261,7 +261,7 @@ function pintar(D){
  if(cde)k.push([`${fmt(cde.nivel)} m`,`Ciudad del Este, ${dm(cde.fecha)}`+(cde.cambio!=null?` · <span class="up">${sg(cde.cambio)} m en un día</span>`:'')]);
  if(pi)k.push([`${fmt(pi.nivel)} m`,`Puerto Iguazú, ${dm(pi.fecha)} · evacuación a 28 m`]);
  if(cde)k.push([`${fmt(cde.maximo[0])} m`,`Récord de Ciudad del Este, ${dmy(cde.maximo[1])} (desde ${cde.desde})`]);
- if(pi)k.push([`${fmt(pi.maximo[0])} m`,`Máximo en Puerto Iguazú, ${dmy(pi.maximo[1])} (desde ${pi.desde})`]);
+ if(pi)k.push([`${fmt(pi.maximo[0])} m`,`Récord histórico, en Puerto Iguazú, ${dmy(pi.maximo[1])} (desde ${pi.desde})`]);
  $('kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('');
  if(cde){
   const y=v=>380-v*7.2,lv=cde.nivel,s=[];
@@ -274,7 +274,8 @@ function pintar(D){
   if(cde.normal){s.push(`<rect x="0" y="${y(cde.normal[2])}" width="600" height="${y(cde.normal[0])-y(cde.normal[2])}" fill="#3f9a6e" opacity=".45" clip-path="url(#cc)"/>`);s.push(pill(300,y((cde.normal[0]+cde.normal[2])/2)+8,`Normal: ${fmt(cde.normal[0],1)} a ${fmt(cde.normal[2],1)} m`,'#1f5e43','#ffffff',21))}
   const line=(v,c,d)=>`<line x1="${v>35?95:120}" x2="${v>35?505:480}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="3" ${d?'stroke-dasharray="8 6"':''}/>`;
   const rec=cde.maximo[0],showRec=Math.abs(rec-lv)>0.3;
-  if(showRec)s.push(line(rec,'#ffb3a5',1)+pill(300,Math.min(y(rec),y(lv))-12,`Récord ${cde.maximo[1].slice(0,4)}: ${fmt(rec)} m`,'#7a1f2b','#ffffff',21));
+  if(pi&&pi.maximo[0]>rec+1&&pi.maximo[0]<=41)s.push(line(pi.maximo[0],'#e9b8ff',1)+pill(300,y(pi.maximo[0])-12,`Récord histórico ${pi.maximo[1].slice(0,4)}: ${fmt(pi.maximo[0])} m`,'#4b2470','#ffffff',21));
+  if(showRec)s.push(line(rec,'#ffb3a5',1)+pill(300,Math.min(y(rec),y(lv))-12,`Récord CDE ${cde.maximo[1].slice(0,4)}: ${fmt(rec)} m`,'#7a1f2b','#ffffff',21));
   s.push(line(lv,'#ffffff',0)+pill(300,Math.max(y(lv),showRec?y(rec):0)+38,`Hoy: ${fmt(lv)} m`,'#ffffff','#0d4a6b',26));
   s.push(`<text x="16" y="408" font-size="22" font-weight="700" fill="#ffffff">Ciudad del Este</text><text x="16" y="432" font-size="20" font-weight="600" fill="#e8f3f8">Paraguay</text><text x="584" y="408" text-anchor="end" font-size="22" font-weight="700" fill="#ffffff">Foz do Iguaçu</text><text x="584" y="432" text-anchor="end" font-size="20" font-weight="600" fill="#e8f3f8">Brasil</text><text x="300" y="${y(0)+40}" text-anchor="middle" font-size="19" font-weight="600" fill="#ffffff">0 de la regla</text>`);
   $('gg').innerHTML=s.join('');
