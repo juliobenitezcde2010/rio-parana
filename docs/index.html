@@ -75,6 +75,12 @@ nav a{color:#d7ecf7;text-decoration:none;flex:none;font-size:15px}nav a:hover{co
 .rn div{display:flex;align-items:center;gap:8px}.rn i{display:block;height:18px;border-radius:0 3px 3px 0}.rn .p{background:var(--water)}.rn .f{background:#0d7680;opacity:.6}
 .rn em{font-style:normal;font-weight:600;white-space:nowrap}.rh{color:var(--soft);font-size:14px;border-bottom:2px solid var(--line)}
 @media(max-width:600px){.rn{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rn span{grid-column:1/-1}}
+.sec9{background:var(--sand)}
+#cf{display:grid;gap:8px;max-width:620px;margin-top:16px}#cf label{font-weight:600;margin-top:8px}
+#cf input,#cf textarea{font:16px/1.4 inherit;font-family:inherit;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+#cf input:focus,#cf textarea:focus,#cf button:focus{outline:3px solid var(--water);outline-offset:1px}
+#cf button{margin-top:12px;min-height:48px;padding:0 24px;border:0;border-radius:6px;background:var(--river);color:#fff;font:600 17px/1 inherit;font-family:inherit;cursor:pointer;justify-self:start}
+#cf button:disabled{opacity:.6}#cr{min-height:1.5em;font-weight:600}
 .sec5{background:var(--river);color:#e3f0f7}
 .sec5 .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 @media(max-width:600px){.cau{grid-template-columns:minmax(0,1fr)}}
@@ -90,7 +96,7 @@ footer a{color:inherit}
 </head>
 <body>
 <header class="top"><b>Monitoreo del río Paraná</b><span>Nivel y caudal desde Brasil hasta Corrientes, con foco en Ciudad del Este</span></header>
-<nav class="scroll" id="tabs"><a href="#hoy">Hoy</a><a href="#anio">Último año</a><a href="#caudal">Caudal</a><a href="#cuenca">Nivel en la cuenca</a><a href="#lluvia">Lluvia y pronóstico</a><a href="#crecidas">Histórico</a><a href="#fuentes">Cómo se arma</a></nav>
+<nav class="scroll" id="tabs"><a href="#hoy">Hoy</a><a href="#anio">Último año</a><a href="#caudal">Caudal</a><a href="#cuenca">Nivel en la cuenca</a><a href="#lluvia">Lluvia y pronóstico</a><a href="#crecidas">Histórico</a><a href="#fuentes">Cómo se arma</a><a href="#contacto">Contacto</a></nav>
 <div class="demo" id="aviso" hidden></div>
 
 <section class="band tab hero" data-t="hoy"><div class="in">
@@ -180,6 +186,19 @@ footer a{color:inherit}
  <div><h3>Se actualiza sola</h3><p>Cada 2 horas, de 6 a 22, un programa en GitHub consulta las fuentes, guarda el dato nuevo y vuelve a publicar la página. Nadie tiene que cargar nada. Si una fuente no responde, queda el último dato con su fecha.</p></div>
  <div><h3>Fuentes oficiales</h3><p>DMH Paraguay (Ciudad del Este, Encarnación y Ayolas), INA Argentina (Puerto Iguazú, Andresito, Posadas, Corrientes y otras), ONS Brasil (represas e Itaipú) y Open-Meteo (lluvia y pronóstico GloFAS).</p></div>
  <div><h3>Última actualización</h3><p id="upd"></p></div>
+</div></section>
+
+<section class="band tab sec9" data-t="contacto"><div class="in">
+ <h2>Contacto</h2>
+ <p>¿Una consulta, un dato que falta o un error en la página? Escribinos.</p>
+ <form id="cf" novalidate>
+  <label for="cn">Nombre</label><input id="cn" name="nombre" autocomplete="name" required maxlength="100">
+  <label for="ce">Correo</label><input id="ce" name="correo" type="email" autocomplete="email" required maxlength="150">
+  <label for="cm">Mensaje</label><textarea id="cm" name="mensaje" rows="6" required maxlength="3000"></textarea>
+  <input type="text" name="_honey" id="chp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <button id="cb" type="submit">Enviar mensaje</button>
+  <p id="cr" role="status"></p>
+ </form>
 </div></section>
 
 <footer class="band" style="padding-block:24px"><div class="in">Fuentes: <a href="https://www.meteorologia.gov.py/nivel-rio/">DMH Paraguay</a>, <a href="https://alerta.ina.gob.ar/">INA Argentina</a>, <a href="https://dados.ons.org.br/">ONS Brasil</a> y <a href="https://open-meteo.com/">Open-Meteo</a>. Idea tomada de <a href="https://alanhlopez.github.io/crecidas-rio-paraguay/">Crecidas del río Paraguay</a>.</div></footer>
@@ -320,6 +339,23 @@ function pintar(D){
   hcc.innerHTML=s});
  $('tya').textContent=anio+', hasta hoy';
  $('htb').innerHTML=N.map(n=>`<tr><td><b>${esc(n.nombre)}</b><small>desde ${n.desde}</small></td>${n.top3.map(([y,v,d])=>`<td>${fmt(v)} m <small>${dmy(d)}</small></td>`).join('')}${'<td></td>'.repeat(3-n.top3.length)}<td class="y26">${n.anio?`${fmt(n.anio[0])} m <small>${dmy(n.anio[1])} · puesto ${n.puesto} de ${n.anios} años</small>`:'—'}</td></tr>`).join('');
+}
+
+/* Contacto: el mensaje llega por correo a través de FormSubmit */
+{
+ const f=document.getElementById('cf'),r=document.getElementById('cr'),b=document.getElementById('cb');
+ f.addEventListener('submit',async e=>{e.preventDefault();
+  const n=f.nombre.value.trim(),c=f.correo.value.trim(),m=f.mensaje.value.trim();
+  if(!n||!c||!m){r.textContent='Completá nombre, correo y mensaje.';return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)){r.textContent='Revisá el correo.';return}
+  if(f._honey.value)return;
+  b.disabled=true;r.textContent='Enviando…';
+  try{const res=await fetch('https://formsubmit.co/ajax/juliobenitezcde@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:JSON.stringify({nombre:n,correo:c,mensaje:m,_replyto:c,_subject:'correo desde monitoreo nivel rio',_template:'table',_captcha:'false'})});
+   const j=await res.json().catch(()=>({}));
+   if(res.ok&&String(j.success)!='false'){f.reset();r.textContent='¡Gracias! Tu mensaje fue enviado.'}else throw 0}
+  catch(_){r.textContent='No se pudo enviar. Probá de nuevo en unos minutos.'}
+  b.disabled=false});
 }
 
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(pintar).catch(e=>{$('h1').textContent='No se pudieron cargar los datos';$('hp').textContent='Probá de nuevo en unos minutos.';console.error(e)});
