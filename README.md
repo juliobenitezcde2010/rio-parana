@@ -1,4 +1,4 @@
-# Monitoreo del río Paraná
+# Monitoreo nivel del Río Paraná
 
 Página que muestra el nivel y el caudal del río Paraná desde Brasil hasta Corrientes, con foco en Ciudad del Este. Se actualiza sola cada 2 horas, de 6 a 22 (hora de Paraguay).
 
