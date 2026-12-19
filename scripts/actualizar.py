@@ -27,6 +27,12 @@ DMH = [  # (código DMH, nombre, descripción, tramo, posición: después de est
     ('2000086297', 'Encarnación', 'Río Paraná, Paraguay', 'abajo', 'Posadas'),
     ('2000086261', 'Ayolas', 'Río Paraná, Paraguay, bajo Yacyretá', 'abajo', 'Ituzaingó'),
 ]
+ANA = [  # (códigos telemetría ANA Brasil, nombre, descripción, tramo) — Paraná arriba de Itaipú, nivel en cm
+    (('64575000', '64575001'), 'Porto São José', 'Río Paraná, Brasil, debajo de Porto Primavera', 'arriba'),
+    (('64618500',), 'Caiuá', 'Río Paraná, Brasil, entre Porto Primavera y Guaíra', 'arriba'),
+    (('64838000',), 'Guaíra', 'Río Paraná, Brasil, frente a Salto del Guairá, cola del lago de Itaipú', 'arriba'),
+]
+ANA_DESDE = dt.date(2016, 1, 1)
 ONS = [  # (id ONS, nombre, qué caudal, descripción)
     ('PNITAI', 'Itaipú', 'defluente', 'Represa binacional Paraguay-Brasil, río Paraná'),
     ('PNPPRI', 'Porto Primavera', 'defluente', 'Río Paraná, Brasil, unos 400 km aguas arriba'),
@@ -97,6 +103,36 @@ def dmh_bajar(codigo, paginas):
             o[dt.datetime.strptime(a, '%d-%m-%Y').date()] = float(b)
         time.sleep(0.3)
     return o
+
+
+def ana_bajar(cod, desde):
+    """Promedio diario del nivel (m) de una estación telemétrica de la ANA, en tramos de 3 meses."""
+    out, ini = {}, desde
+    while ini <= HOY:
+        fin = min(ini + dt.timedelta(days=89), HOY)
+        x = bajar(f'https://telemetriaws1.ana.gov.br/ServiceANA.asmx/DadosHidrometeorologicos?codEstacao={cod}'
+                  f'&dataInicio={ini:%d/%m/%Y}&dataFim={fin:%d/%m/%Y}')
+        dias = {}
+        for f, v in re.findall(r'<DataHora>\s*(\d{4}-\d\d-\d\d)[^<]*</DataHora>.*?<Nivel>\s*([-\d.]+)\s*</Nivel>', x, re.S):
+            dias.setdefault(dt.date.fromisoformat(f), []).append(float(v))
+        for d, vs in dias.items():
+            vs.sort()
+            out[d] = round(vs[len(vs) // 2] / 100, 2)  # mediana del día: los sensores tienen saltos sueltos
+        ini = fin + dt.timedelta(days=1)
+    return out
+
+
+def sin_saltos(s, ventana=7, minimo=1.5):
+    """Para la telemetría: saca días que se apartan mucho de la mediana de los ±7 días."""
+    ds = sorted(s)
+    out = {}
+    for i, d in enumerate(ds):
+        vec = sorted(s[x] for x in ds[max(0, i - ventana):i + ventana + 1] if abs((x - d).days) <= ventana)
+        md = vec[len(vec) // 2]
+        dev = sorted(abs(v - md) for v in vec)[len(vec) // 2]
+        if abs(s[d] - md) <= max(minimo, 5 * dev):
+            out[d] = s[d]
+    return out
 
 
 def limpiar(s):
@@ -221,8 +257,32 @@ def main():
         if s:
             series[nombre] = limpiar(s)
 
+    # ANA (Paraná arriba de Itaipú)
+    for cods, nombre, desc, tramo in ANA:
+        arch = f'ana_{cods[0]}.csv'
+        s = leer(arch)
+        try:
+            desde = (max(s) - dt.timedelta(days=10)) if s else ANA_DESDE
+            nuevo = {}
+            for c in reversed(cods):  # el primero de la lista tiene prioridad
+                try:
+                    nuevo.update(ana_bajar(c, desde))
+                except Exception as e:
+                    if c == cods[0]:
+                        raise
+            s.update(nuevo)
+            guardar(arch, s)
+        except Exception as e:
+            errores.append(f'ANA {nombre}: {e}')
+        if s:
+            series[nombre] = limpiar(sin_saltos(s))
+
     # Fichas de nivel en orden del río
     niveles = []
+    for cods, nombre, desc, tramo in ANA:
+        if nombre in series:
+            s2 = series[nombre]
+            niveles.append(ficha(nombre, desc, tramo, 'ANA', s2, desde_normal=min(s2).year + 1))
     for sid, nombre, desc, tramo in INA:
         if nombre in series:
             niveles.append(ficha(nombre, desc, tramo, f'INA', series[nombre]))
