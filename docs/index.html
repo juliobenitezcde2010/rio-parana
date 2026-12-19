@@ -34,7 +34,7 @@ nav a{color:#d7ecf7;text-decoration:none;flex:none;font-size:15px}nav a:hover{co
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;margin-top:24px}
 .kpi b{display:block;font:800 clamp(30px,4vw,44px)/1 Archivo,sans-serif}
 .kpi span{font-size:14px;color:#b9d4e3}
-.kpi .up{color:#ffb3a5}
+.kpi .up{color:#ffb3a5}.kpi .dn{color:#a8e6c1}
 #gauge{width:100%;max-width:600px;justify-self:center;border-radius:6px}
 .note{font-size:14px;color:var(--soft)}
 .hero .note{color:#9cc0d4}
@@ -259,8 +259,8 @@ function pintar(D){
   $('hp').textContent=`La regla marcó ${fmt(cde.nivel)} m el ${larga(cde.fecha)}. Para esta época lo habitual es entre ${fmt(lo,1)} y ${fmt(hi,1)} m.`+(pi&&pi.fecha>cde.fecha?` Puerto Iguazú, justo aguas abajo, ya tiene un dato más nuevo: ${fmt(pi.nivel)} m el ${larga(pi.fecha)}.`:'');
  }
  const k=[];
- if(cde)k.push([`${fmt(cde.nivel)} m`,`Ciudad del Este, ${dm(cde.fecha)}`+(cde.cambio!=null?` · <span class="up">${sg(cde.cambio)} m en un día</span>`:'')]);
- if(pi)k.push([`${fmt(pi.nivel)} m`,`Puerto Iguazú, ${dm(pi.fecha)} · evacuación a 28 m`]);
+ if(cde)k.push([`${fmt(cde.nivel)} m`,`Ciudad del Este, ${dm(cde.fecha)}`+(cde.cambio!=null?` · <span class="${cde.cambio>0?'up':cde.cambio<0?'dn':''}">${sg(cde.cambio)} m en un día</span>`:'')]);
+ if(pi)k.push([`${fmt(pi.nivel)} m`,`Puerto Iguazú, ${dm(pi.fecha)}`+(pi.cambio!=null?` · <span class="${pi.cambio>0?'up':pi.cambio<0?'dn':''}">${sg(pi.cambio)} m en un día</span>`:'')+` · evacuación a 28 m`]);
  if(cde)k.push([`${fmt(cde.maximo[0])} m`,`Récord de Ciudad del Este, ${dmy(cde.maximo[1])} (desde ${cde.desde})`]);
  if(pi)k.push([`${fmt(pi.maximo[0])} m`,`Récord histórico, en Puerto Iguazú, ${dmy(pi.maximo[1])} (desde ${pi.desde})`]);
  $('kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('');
