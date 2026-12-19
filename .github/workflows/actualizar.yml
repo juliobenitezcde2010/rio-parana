@@ -3,8 +3,8 @@ name: Actualizar datos del río Paraná
 on:
   schedule:
     # Cada 2 horas de 6 a 22 h de Paraguay (UTC-3): 9 a 23 h y 1 h UTC.
-    - cron: '0 9-23/2 * * *'
-    - cron: '0 1 * * *'
+    - cron: '17 9-23 * * *'
+    - cron: '17 0,1 * * *'
   workflow_dispatch: {}
 
 permissions:
