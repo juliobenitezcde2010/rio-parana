@@ -300,7 +300,7 @@ def main():
         NORM_ONS = json.load(open(os.path.join(RAIZ, 'data', 'ons_normales.json')))
     except Exception:
         NORM_ONS = {}
-    caudales = []
+    caudales, cde_estimado = [], None
     try:
         url = (f'https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/dados_hidrologicos_ho/'
                f'DADOS_HIDROLOGICOS_HO_{HOY.year}_{HOY.month:02d}.csv')
@@ -323,6 +323,28 @@ def main():
                          periodo=f"{nq['desde']}-{nq['hasta']}",
                          estado='muyalto' if v > hi_ + (hi_ - md_) else 'alto' if v > hi_ else 'bajo' if v < lo_ else 'normal')
             caudales.append(c)
+        # Nivel aguas abajo de Itaipú (m sobre el mar) para estimar la regla de CDE si la DMH se atrasa
+        fj = sorted([r for r in filas if r['id_reservatorio'].strip() == 'PNITAI' and r['val_niveljusante'].strip()],
+                    key=lambda r: r['din_instante'])
+        if fj:
+            jus = leer('itaipu_jusante.csv')
+            dias = {}
+            for r in fj:
+                if r['din_instante'][11:13] in ('06', '07'):
+                    dias.setdefault(dt.date.fromisoformat(r['din_instante'][:10]), []).append(float(r['val_niveljusante']))
+            jus.update({d: round(sum(v) / len(v), 2) for d, v in dias.items()})
+            guardar('itaipu_jusante.csv', jus)
+            cdes = series.get('Ciudad del Este', {})
+            par = [(jus[d], cdes[d]) for d in cdes if d in jus and d >= HOY - dt.timedelta(days=730)]
+            if len(par) > 100:
+                mx = sum(a for a, _ in par) / len(par); my = sum(b for _, b in par) / len(par)
+                b = sum((a - mx) * (c_ - my) for a, c_ in par) / sum((a - mx) ** 2 for a, _ in par)
+                a0 = my - b * mx
+                res = sorted(abs(c_ - (a0 + b * a)) for a, c_ in par)
+                ult = fj[-1]
+                cde_estimado = dict(hora=ult['din_instante'][:16], jusante=float(ult['val_niveljusante']),
+                                    nivel=round(a0 + b * float(ult['val_niveljusante']), 1),
+                                    error=round(res[int(len(res) * .9)], 1), dias=len(par))
     except Exception as e:
         errores.append(f'ONS: {e}')
 
@@ -380,6 +402,7 @@ def main():
 
     salida = dict(
         actualizado=dt.datetime.now(PY).strftime('%Y-%m-%d %H:%M'),
+        cde_estimado=cde_estimado,
         errores=errores, niveles=niveles, caudales=caudales, lluvia=lluvia, glofas=glofas,
         anio=anio, crecidas=hist, picos=picos,
         record_fecha_pi=dict(maximo_previo=max(previo) if previo else None, desde=min(pi).year if pi else None),
