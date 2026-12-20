@@ -335,8 +335,9 @@ def main():
             jus.update({d: round(sum(v) / len(v), 2) for d, v in dias.items()})
             guardar('itaipu_jusante.csv', jus)
             cdes = series.get('Ciudad del Este', {})
-            par = [(jus[d], cdes[d]) for d in cdes if d in jus and d >= HOY - dt.timedelta(days=730)]
-            if len(par) > 100:
+            # últimos 90 días con las dos series: sigue mejor los cambios del lecho y de la regla
+            par = [(jus[d], cdes[d]) for d in sorted(d for d in cdes if d in jus)][-90:]
+            if len(par) >= 60:
                 mx = sum(a for a, _ in par) / len(par); my = sum(b for _, b in par) / len(par)
                 b = sum((a - mx) * (c_ - my) for a, c_ in par) / sum((a - mx) ** 2 for a, _ in par)
                 a0 = my - b * mx
@@ -344,7 +345,7 @@ def main():
                 ult = fj[-1]
                 cde_estimado = dict(hora=ult['din_instante'][:16], jusante=float(ult['val_niveljusante']),
                                     nivel=round(a0 + b * float(ult['val_niveljusante']), 1),
-                                    error=round(res[int(len(res) * .9)], 1), dias=len(par))
+                                    error=max(0.5, round(res[int(len(res) * .9)], 1)), dias=len(par))
     except Exception as e:
         errores.append(f'ONS: {e}')
 
