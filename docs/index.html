@@ -34,7 +34,7 @@ nav a{color:#d7ecf7;text-decoration:none;flex:none;font-size:15px}nav a:hover{co
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;margin-top:24px}
 .kpi b{display:block;font:800 clamp(30px,4vw,44px)/1 Archivo,sans-serif}
 .kpi span{font-size:14px;color:#b9d4e3}
-.kpi .up{color:#ffb3a5}.kpi .dn{color:#a8e6c1}.est{display:block;margin-top:8px;padding:8px 12px;border-left:3px solid #ffd36b;background:#ffffff14;border-radius:0 6px 6px 0}
+.kpi .up{color:#ffb3a5}.kpi .dn{color:#a8e6c1}.estn{display:block;margin-top:8px;font-size:13px;line-height:1.45;opacity:.85}.estk{display:block;font-size:12px;line-height:1.4;opacity:.8;margin-top:2px}
 #gauge{width:100%;max-width:600px;justify-self:center;border-radius:6px}
 .note{font-size:14px;color:var(--soft)}
 .hero .note{color:#9cc0d4}
@@ -253,19 +253,21 @@ function pintar(D){
  $('upd').textContent=`Datos bajados el ${dmy(D.actualizado.slice(0,10))} a las ${D.actualizado.slice(11)} (hora de Paraguay).`+(D.errores.length?` Esta vez no respondieron: ${D.errores.map(e=>e.split(':')[0]).join(', ')}; se muestra su último dato.`:'');
 
  /* Hoy */
+ const E=cde&&D.cde_estimado&&D.cde_estimado.hora.slice(0,10)>cde.fecha?D.cde_estimado:null,nv=E?E.nivel:(cde?cde.nivel:null);
  if(cde&&cde.normal){
   const [lo,,hi]=cde.normal,m=MES[+cde.fecha.slice(5,7)-1];
-  $('h1').textContent=cde.nivel>hi?`El río Paraná en Ciudad del Este está ${fmt(cde.nivel-hi,0)} metros por encima de lo normal para ${m}`:cde.nivel<lo?`El río Paraná en Ciudad del Este está ${fmt(lo-cde.nivel,0)} metros por debajo de lo normal para ${m}`:`El río Paraná en Ciudad del Este está dentro de lo normal para ${m}`;
-  $('hp').innerHTML=`La regla marcó ${fmt(cde.nivel)} m el ${larga(cde.fecha)}. Para esta época lo habitual es entre ${fmt(lo,1)} y ${fmt(hi,1)} m.`+(pi&&pi.fecha>cde.fecha?` Puerto Iguazú, justo aguas abajo, ya tiene un dato más nuevo: ${fmt(pi.nivel)} m el ${larga(pi.fecha)}.`:'')+(D.cde_estimado&&D.cde_estimado.hora.slice(0,10)>cde.fecha?` <span class="est">Mientras la DMH no publique, una estimación con el nivel del río al pie de Itaipú (ONS, ${dm(D.cde_estimado.hora)} ${D.cde_estimado.hora.slice(11,13)} h) da unos ${fmt(D.cde_estimado.nivel,1)} m en la regla de Ciudad del Este, con un margen de ±${fmt(D.cde_estimado.error,1)} m. Es un cálculo, no una lectura de la regla.</span>`:'');
+  $('h1').textContent=nv>hi?`El río Paraná en Ciudad del Este está ${fmt(nv-hi,0)} metros por encima de lo normal para ${m}`:nv<lo?`El río Paraná en Ciudad del Este está ${fmt(lo-nv,0)} metros por debajo de lo normal para ${m}`:`El río Paraná en Ciudad del Este está dentro de lo normal para ${m}`;
+  $('hp').innerHTML=`La regla marcó ${fmt(cde.nivel)} m el ${larga(cde.fecha)}. Para esta época lo habitual es entre ${fmt(lo,1)} y ${fmt(hi,1)} m.`+(pi&&pi.fecha>cde.fecha?` Puerto Iguazú, justo aguas abajo, ya tiene un dato más nuevo: ${fmt(pi.nivel)} m el ${larga(pi.fecha)}.`:'')+(E?` <small class="estn">Hoy se muestra una estimación (unos ${fmt(E.nivel,1)} m) porque la DMH todavía no publicó la lectura. Se calcula con el nivel del río al pie de Itaipú que publica el ONS (${dm(E.hora)} ${E.hora.slice(11,13)} h) y tiene un margen de ±${fmt(E.error,1)} m. No es una lectura de la regla.</small>`:'');
  }
  const k=[];
- if(cde)k.push([`${fmt(cde.nivel)} m`,`Ciudad del Este, ${dm(cde.fecha)}`+(cde.cambio!=null?` · <span class="${cde.cambio>0?'up':cde.cambio<0?'dn':''}">${sg(cde.cambio)} m en un día</span>`:'')]);
+ if(cde&&E)k.push([`≈ ${fmt(E.nivel,1)} m`,`Ciudad del Este, estimado ${dm(E.hora)} ${E.hora.slice(11,13)} h<small class="estk">Cálculo desde Itaipú (±${fmt(E.error,1)} m), no lectura de la regla. Última lectura DMH: ${fmt(cde.nivel)} m el ${dm(cde.fecha)}.</small>`]);
+ else if(cde)k.push([`${fmt(cde.nivel)} m`,`Ciudad del Este, ${dm(cde.fecha)}`+(cde.cambio!=null?` · <span class="${cde.cambio>0?'up':cde.cambio<0?'dn':''}">${sg(cde.cambio)} m en un día</span>`:'')]);
  if(pi)k.push([`${fmt(pi.nivel)} m`,`Puerto Iguazú, ${dm(pi.fecha)}`+(pi.cambio!=null?` · <span class="${pi.cambio>0?'up':pi.cambio<0?'dn':''}">${sg(pi.cambio)} m en un día</span>`:'')+` · evacuación a 28 m`]);
  if(cde)k.push([`${fmt(cde.maximo[0])} m`,`Récord de Ciudad del Este, ${dmy(cde.maximo[1])} (desde ${cde.desde})`]);
  if(pi)k.push([`${fmt(pi.maximo[0])} m`,`Récord histórico, en Puerto Iguazú, ${dmy(pi.maximo[1])} (desde ${pi.desde})`]);
  $('kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('');
  if(cde){
-  const y=v=>380-v*7.2,lv=cde.nivel,s=[];
+  const y=v=>380-v*7.2,lv=nv,s=[];
   const city=(x0,dir)=>[[0,26,34],[30,18,52],[52,22,28],[78,14,40],[96,20,22]].map(([dx,w,h])=>`<rect x="${dir>0?x0+dx:x0-dx-w}" y="${70-h}" width="${w}" height="${h}" fill="#0a3550" opacity=".85"/>`).join('');
   s.push(city(0,1)+city(600,-1));
   s.push(`<rect x="0" y="${y(lv)}" width="600" height="440" fill="url(#wt)" clip-path="url(#cc)"/>`);
@@ -277,7 +279,7 @@ function pintar(D){
   const rec=cde.maximo[0],showRec=Math.abs(rec-lv)>0.3;
   if(pi&&pi.maximo[0]>rec+1&&pi.maximo[0]<=41)s.push(line(pi.maximo[0],'#e9b8ff',1)+pill(300,y(pi.maximo[0])-12,`Récord histórico ${pi.maximo[1].slice(0,4)}: ${fmt(pi.maximo[0])} m`,'#4b2470','#ffffff',21));
   if(showRec)s.push(line(rec,'#ffb3a5',1)+pill(300,Math.min(y(rec),y(lv))-12,`Récord CDE ${cde.maximo[1].slice(0,4)}: ${fmt(rec)} m`,'#7a1f2b','#ffffff',21));
-  s.push(line(lv,'#ffffff',0)+pill(300,Math.max(y(lv),showRec?y(rec):0)+38,`Hoy: ${fmt(lv)} m`,'#ffffff','#0d4a6b',26));
+  s.push(line(lv,'#ffffff',0)+pill(300,Math.max(y(lv),showRec?y(rec):0)+38,E?`Hoy ≈ ${fmt(lv,1)} m (estimado)`:`Hoy: ${fmt(lv)} m`,'#ffffff','#0d4a6b',E?23:26));
   s.push(`<text x="16" y="408" font-size="22" font-weight="700" fill="#ffffff">Ciudad del Este</text><text x="16" y="432" font-size="20" font-weight="600" fill="#e8f3f8">Paraguay</text><text x="584" y="408" text-anchor="end" font-size="22" font-weight="700" fill="#ffffff">Foz do Iguaçu</text><text x="584" y="432" text-anchor="end" font-size="20" font-weight="600" fill="#e8f3f8">Brasil</text><text x="300" y="${y(0)+40}" text-anchor="middle" font-size="19" font-weight="600" fill="#ffffff">0 de la regla</text>`);
   $('gg').innerHTML=s.join('');
  }
