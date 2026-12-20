@@ -137,7 +137,7 @@ footer a{color:inherit}.aviso{max-width:none;margin:0 0 12px;padding:12px 14px;b
  <h2 id="nh">Nivel del río Paraná en la cuenca</h2>
  <p>El nivel es la altura del agua en la regla de cada puerto, medida desde el <b>cero de esa regla</b>. Como cada regla tiene su propio cero, el esquema muestra cada estación en proporción a su máximo histórico: la raya roja es ese máximo y la franja verde, lo normal para la época.</p>
  <p class="cero"><b>Nivel sobre el cero de la regla, no profundidad.</b> El cero de cada regla lo fijó quien la instaló, así que 3 m en Guaíra y 30 m en Ciudad del Este no se pueden comparar entre sí ni dicen cuán hondo es el río. Lo que importa es cuánto está cada regla por encima de lo normal y qué tan cerca de su máximo.</p>
- <div class="legend"><span><i style="background:var(--water)"></i>Nivel de hoy</span><span><i style="background:var(--ok);opacity:.5"></i>Rango normal</span><span><i style="background:var(--alert)"></i>Máximo histórico de cada estación</span></div>
+ <div class="legend"><span><i style="background:var(--water)"></i>Nivel de hoy (el número, en metros)</span><span><i style="background:var(--ok);opacity:.5"></i>Rango normal</span><span><i style="background:var(--alert)"></i>Máximo histórico de cada estación</span></div>
  <div class="scroll"><svg id="perfil" role="img" aria-label="Nivel de hoy en cada estación, de aguas arriba a aguas abajo"></svg></div>
  <div id="st"></div>
  <p class="note" style="margin-top:14px">Lo normal es el rango de la misma época, dejando afuera el 10 % de los días más bajos y el 10 % más altos: desde 1996 para el INA y desde que empieza cada serie para la DMH y para las estaciones de Brasil (ANA, telemetría desde 2016). Posadas, Encarnación, Ituzaingó y Ayolas dependen de cómo opera Yacyretá.</p>
@@ -308,12 +308,13 @@ function pintar(D){
   const pr=N.map((r,i)=>[r,i]).filter(([r])=>r.tramo!='iguazu');
   s+=`<polyline points="${pr.map(([r,i])=>`${cx(i)},${y(fr(r))}`).join(' ')}" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>`;
   let ov='';const ia=N.findIndex(r=>r.tramo!='arriba');if(ia>0){const xi=L+step*ia;ov+=`<line x1="${xi}" x2="${xi}" y1="${y(1)}" y2="${H-B+30}" stroke="var(--soft)" stroke-width="3" stroke-dasharray="6 4"/><text transform="translate(${xi-6},${y(.55)}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">represa de Itaipú</text>`}
+  N.forEach((r,i)=>{ov+=`<text x="${cx(i)}" y="${y(fr(r))-11}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="5" stroke-linejoin="round">${fmt(r.nivel)}</text>`});
   N.forEach((r,i)=>{if(r.tramo=='iguazu')ov+=`<text x="${cx(i)}" y="${y(.62)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4" transform="rotate(-90 ${cx(i)} ${y(.62)})">río Iguazú</text>`});
   N.forEach((r,i)=>{const x=cx(i)-cw/2;
    s+=`<rect x="${x}" y="${y(1)}" width="${cw}" height="${y(0)-y(1)}" fill="var(--line)" rx="3"/>`;
    if(r.normal)s+=`<rect x="${x}" y="${y(q(r,2))}" width="${cw}" height="${y(q(r,0))-y(q(r,2))}" fill="var(--ok)" opacity=".45"/>`;
    s+=`<rect x="${x+cw*.2}" y="${y(fr(r))}" width="${cw*.6}" height="${y(0)-y(fr(r))}" fill="var(--water)" rx="2"/><line x1="${x-3}" x2="${x+cw+3}" y1="${y(1)}" y2="${y(1)}" stroke="var(--alert)" stroke-width="2"/>`;
-   s+=`<circle cx="${cx(i)}" cy="${y(fr(r))}" r="5" fill="${COL[r.estado]}" stroke="var(--bg)" stroke-width="2"/><text x="${cx(i)}" y="${y(Math.max(fr(r),1))-10}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${fmt(r.nivel)}</text>`;
+   s+=`<circle cx="${cx(i)}" cy="${y(fr(r))}" r="5" fill="${COL[r.estado]}" stroke="var(--bg)" stroke-width="2"/>`;
    s+=`<circle cx="${cx(i)}" cy="${H-B+22}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text transform="translate(${cx(i)+4},${H-B+36}) rotate(35)" font-size="13" fill="var(--ink)">${esc(r.nombre.replace('Libertador Gral. San Martín','Libertador'))}</text>`});
   pf.innerHTML=s+ov});
  const TR={arriba:'Río Paraná arriba de Itaipú (Brasil)',iguazu:'Río Iguazú, antes de juntarse con el Paraná',cde:'Zona de Ciudad del Este',abajo:'Aguas abajo'};
